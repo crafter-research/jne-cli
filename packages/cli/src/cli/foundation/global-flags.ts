@@ -1,3 +1,5 @@
+import { AppError } from "./error-map.ts"
+
 export type GlobalFlags = {
 	json: boolean
 	output: "auto" | "json" | "table" | "ndjson"
@@ -46,6 +48,19 @@ export function getGlobalFlagDefs() {
 }
 
 function parseOutput(value: unknown): GlobalFlags["output"] {
+	if (
+		value !== undefined &&
+		value !== "json" &&
+		value !== "table" &&
+		value !== "ndjson" &&
+		value !== "auto"
+	) {
+		throw new AppError("VALIDATION", {
+			name: "ValidationError",
+			human: `invalid --output "${String(value)}". Try: auto, json, table, or ndjson.`,
+			exitCode: 2,
+		})
+	}
 	if (value === "json" || value === "table" || value === "ndjson" || value === "auto") return value
 	return "auto"
 }
