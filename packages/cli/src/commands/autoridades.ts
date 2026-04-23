@@ -14,6 +14,36 @@ import {
 } from "../workflows/plataforma.ts"
 import { options, outputOptions, result, withSpinner } from "./shared.ts"
 
+const TYPE_ALIASES: Record<string, string> = {
+	presidente: "presidencial",
+	vicepresidente: "presidencial",
+	presidencial: "presidencial",
+	congresista: "congresal",
+	congreso: "congresal",
+	congresal: "congresal",
+	"parlamento-andino": "parlamento-andino",
+	andino: "parlamento-andino",
+	gobernador: "regional",
+	"gobernador-regional": "regional",
+	vicegobernador: "regional",
+	"consejero-regional": "regional",
+	regional: "regional",
+	alcalde: "provincial",
+	"alcalde-provincial": "provincial",
+	"alcalde-distrital": "distrital",
+	provincial: "provincial",
+	distrital: "distrital",
+	regidor: "provincial",
+	"regidor-provincial": "provincial",
+	"regidor-distrital": "distrital",
+	"1": "1",
+	"2": "2",
+	"3": "3",
+	"4": "4",
+	"5": "5",
+	"6": "6",
+}
+
 export function autoridadesCommand(): Command {
 	const group = new Command("autoridades").description("Search proclaimed JNE authorities")
 	const search = new Command("search").description(
@@ -24,7 +54,10 @@ export function autoridadesCommand(): Command {
 
 	search
 		.option("--process <id>", "JNE electoral process id, for example 84")
-		.option("--type <type>", "regional, provincial, distrital, congresal, or 1-6")
+		.option(
+			"--type <type>",
+			'Type of authority. Accepts: alcalde, regidor, gobernador, congresista, presidencial, or canonical codes (1-6). "alcalde" with 6-digit ubigeo -> distrital, else -> provincial.',
+		)
 		.option("--ubigeo <code>", "2, 4, or 6 digit ubigeo")
 		.option("--limit <n>", "max records to return", "20")
 		.action(async (raw: Record<string, unknown>, cmd: Command) => {
@@ -35,8 +68,13 @@ export function autoridadesCommand(): Command {
 			const processId = validateProcess(opts.process)
 			if (!processId) throw validation("autoridades search requires --process <id>")
 			if (!opts.type) throw validation("autoridades search requires --type")
-			const typeId = typeIdFromLabel(opts.type)
 			const ubigeo = validateUbigeo(opts.ubigeo) ?? "000000"
+			const rawType = opts.type.trim().toLowerCase()
+			const normalizedType =
+				rawType === "alcalde" && opts.ubigeo?.trim().length === 6
+					? "distrital"
+					: (TYPE_ALIASES[rawType] ?? opts.type)
+			const typeId = typeIdFromLabel(normalizedType)
 			const limit = validateLimit(opts.limit, 20)
 
 			if (opts.dryRun) {
@@ -45,7 +83,7 @@ export function autoridadesCommand(): Command {
 						ok: true,
 						dryRun: true,
 						status: "would-query",
-						input: { process: processId, type: opts.type, typeId, ubigeo, limit },
+						input: { process: processId, type: normalizedType, typeId, ubigeo, limit },
 						count: 0,
 						authorities: [],
 						provenance: provenance(
@@ -71,7 +109,7 @@ export function autoridadesCommand(): Command {
 					ok: true,
 					dryRun: false,
 					status: rows.length ? "found" : "not_found",
-					input: { process: processId, type: opts.type, typeId, ubigeo, limit },
+					input: { process: processId, type: normalizedType, typeId, ubigeo, limit },
 					count: rows.length,
 					authorities: rows,
 					provenance: provenance(http.url, "confirmed-json-endpoint"),

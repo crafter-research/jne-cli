@@ -155,8 +155,7 @@ export function typeIdFromLabel(value: string | number): number {
 	if (!Number.isInteger(id) || id < 1 || id > 6) {
 		throw new AppError("VALIDATION", {
 			name: "ValidationError",
-			human:
-				"type must be presidencial, congresal, parlamento-andino, regional, provincial, distrital, or 1-6",
+			human: `unknown --type "${value}". Try: alcalde, regidor, gobernador, congresista, presidencial, or canonical codes (1-6).`,
 			exitCode: 2,
 		})
 	}
