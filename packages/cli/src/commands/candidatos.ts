@@ -14,7 +14,10 @@ export function candidatosCommand(): Command {
 		"Search candidates by DNI in an electoral process",
 	)
 
-	for (const flag of getGlobalFlagDefs()) search.option(flag.flag, flag.description)
+	for (const flag of getGlobalFlagDefs()) {
+		group.option(flag.flag, flag.description)
+		search.option(flag.flag, flag.description)
+	}
 
 	search
 		.option("--dni <dni>", "candidate DNI, exactly 8 digits")

@@ -14,7 +14,10 @@ export function expedientesCommand(): Command {
 		.description("Fetch one expediente by public code")
 		.argument("<code>", "public code, for example ERM.2018002685")
 
-	for (const flag of getGlobalFlagDefs()) get.option(flag.flag, flag.description)
+	for (const flag of getGlobalFlagDefs()) {
+		group.option(flag.flag, flag.description)
+		get.option(flag.flag, flag.description)
+	}
 
 	get.action(async (codeArg: string, raw: Record<string, unknown>, cmd: Command) => {
 		const opts = options(cmd, raw)

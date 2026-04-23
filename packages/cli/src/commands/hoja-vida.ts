@@ -14,7 +14,10 @@ export function hojaVidaCommand(): Command {
 		"Return needs-recon until DetalleHDV POST shape is confirmed",
 	)
 
-	for (const flag of getGlobalFlagDefs()) get.option(flag.flag, flag.description)
+	for (const flag of getGlobalFlagDefs()) {
+		group.option(flag.flag, flag.description)
+		get.option(flag.flag, flag.description)
+	}
 
 	get
 		.option("--candidate-id <id>", "candidate or hoja de vida id from candidatos output")

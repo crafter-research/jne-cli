@@ -50,7 +50,10 @@ export function autoridadesCommand(): Command {
 		"Search proclaimed authorities by process, election type, and ubigeo",
 	)
 
-	for (const flag of getGlobalFlagDefs()) search.option(flag.flag, flag.description)
+	for (const flag of getGlobalFlagDefs()) {
+		group.option(flag.flag, flag.description)
+		search.option(flag.flag, flag.description)
+	}
 
 	search
 		.option("--process <id>", "JNE electoral process id, for example 84")

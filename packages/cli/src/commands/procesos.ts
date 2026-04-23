@@ -13,7 +13,10 @@ export function procesosCommand(): Command {
 	const group = new Command("procesos").description("Read JNE electoral process metadata")
 	const list = new Command("list").description("List public JNE electoral processes")
 
-	for (const flag of getGlobalFlagDefs()) list.option(flag.flag, flag.description)
+	for (const flag of getGlobalFlagDefs()) {
+		group.option(flag.flag, flag.description)
+		list.option(flag.flag, flag.description)
+	}
 
 	list
 		.option("--limit <n>", "max processes to return", "20")
