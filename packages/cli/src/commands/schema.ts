@@ -7,6 +7,18 @@ import { type SchemaName, schemaNames, schemas } from "../schemas/index.ts"
 import { validation } from "../validation/input.ts"
 import { options, outputOptions } from "./shared.ts"
 
+const schemaAliases: Record<string, SchemaName> = {
+	proceso: "procesos",
+	candidato: "candidatos",
+	candidate: "candidatos",
+	expediente: "expedientes",
+	autoridad: "autoridades",
+	authority: "autoridades",
+	hojavida: "hoja-vida",
+	"hoja-de-vida": "hoja-vida",
+	hdv: "hoja-vida",
+}
+
 export function schemaCommand(): Command {
 	const command = new Command("schema")
 		.description("Print JSON schema for a JNE command resource")
@@ -29,11 +41,14 @@ export function schemaCommand(): Command {
 				)
 				return
 			}
-			if (!schemaNames.includes(resource as SchemaName)) {
-				throw validation(`unknown schema: ${resource}. Available: ${schemaNames.join(", ")}`)
+			const schemaName = schemaAliases[resource.trim().toLowerCase()] ?? resource
+			if (!schemaNames.includes(schemaName as SchemaName)) {
+				throw validation(
+					`unknown schema: ${resource}. Available: ${schemaNames.join(", ")}. Aliases: ${Object.keys(schemaAliases).join(", ")}`,
+				)
 			}
-			emit(schemas[resource as SchemaName], outputOptions(opts), (schema) => {
-				process.stdout.write(`${color.bold(resource)}\n`)
+			emit(schemas[schemaName as SchemaName], outputOptions(opts), (schema) => {
+				process.stdout.write(`${color.bold(schemaName)}\n`)
 				process.stdout.write(`${color.dim(JSON.stringify(schema, null, 2))}\n`)
 			})
 			emitNextSteps(
