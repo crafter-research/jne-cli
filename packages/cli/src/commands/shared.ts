@@ -1,7 +1,7 @@
 import * as p from "@clack/prompts"
 import type { Command } from "commander"
 import { type GlobalFlags, parseGlobalFlags } from "../cli/foundation/global-flags.ts"
-import { detectMode } from "../cli/platform/detect.ts"
+import { detectMode, type EmitOptions } from "../cli/platform/detect.ts"
 import { pickFields } from "../lib/output.ts"
 import { parseParams } from "../validation/input.ts"
 
@@ -13,13 +13,20 @@ export function options<T extends Record<string, unknown>>(
 	cmd: Command,
 	local: Record<string, unknown>,
 ): RuntimeOptions & T {
-	const globals = parseGlobalFlags(cmd.optsWithGlobals<Record<string, unknown>>())
-	const params = parseParams<T>(typeof local.params === "string" ? local.params : undefined)
-	return { ...globals, ...params, ...local } as RuntimeOptions & T
+	const rawGlobals = cmd.optsWithGlobals<Record<string, unknown>>()
+	const globals = parseGlobalFlags(rawGlobals)
+	const paramsValue =
+		typeof local.params === "string"
+			? local.params
+			: typeof rawGlobals.params === "string"
+				? rawGlobals.params
+				: undefined
+	const params = parseParams<T>(paramsValue)
+	return { ...globals, ...params, ...defined(local, cmd) } as RuntimeOptions & T
 }
 
-export function outputOptions(opts: RuntimeOptions) {
-	const output = opts.output === "table" ? "auto" : opts.output
+export function outputOptions(opts: RuntimeOptions): EmitOptions {
+	const output: EmitOptions["output"] = opts.output === "table" ? "human" : opts.output
 	return { json: opts.json, output, quiet: opts.quiet }
 }
 
@@ -35,7 +42,8 @@ export async function withSpinner<T>(
 	message: string,
 	fn: () => Promise<T>,
 ): Promise<T> {
-	if (detectMode(outputOptions(opts)) !== "human" || opts.quiet) return fn()
+	if (detectMode(outputOptions(opts)) !== "human" || opts.quiet || !process.stdout.isTTY)
+		return fn()
 	const spinner = p.spinner()
 	spinner.start(message)
 	try {
@@ -46,4 +54,12 @@ export async function withSpinner<T>(
 		spinner.stop("failed")
 		throw err
 	}
+}
+
+function defined(value: Record<string, unknown>, cmd: Command): Record<string, unknown> {
+	return Object.fromEntries(
+		Object.entries(value).filter(
+			([key, item]) => item !== undefined && cmd.getOptionValueSource(key) !== "default",
+		),
+	)
 }
