@@ -9,7 +9,7 @@ export function mountHelp(program: Command, version: string): void {
 			cmd.name() + (cmd.aliases().length ? ` (${cmd.aliases().join(", ")})` : ""),
 		formatHelp: (cmd, helper) => {
 			const lines: string[] = []
-			if (cmd === program) printBanner(version)
+			if (cmd === program) printBanner(version, true)
 
 			lines.push(color.bold("USAGE"))
 			lines.push(`  ${color.accent(helper.commandUsage(cmd))}`)

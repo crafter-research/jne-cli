@@ -13,6 +13,6 @@ export function logo(): string {
 }
 
 export function tagline(version?: string): string {
-	const prefix = version ? `v${version} · ` : ""
-	return color.dim(`${prefix}JNE public electoral data · agent-first`)
+	const prefix = version ? `v${version}  ·  ` : ""
+	return color.dim(`${prefix}JNE public electoral data  ·  agent-first`)
 }
